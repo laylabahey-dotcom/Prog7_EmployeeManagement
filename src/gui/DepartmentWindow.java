@@ -3,6 +3,7 @@ package gui;
 import javax.swing.*;
 import java.awt.*;
 import Departments.*;
+import Employees.*;
 import java.util.ArrayList;
 import javax.swing.table.DefaultTableModel;
 import java.util.List;
@@ -13,6 +14,7 @@ import javax.swing.table.JTableHeader;
 public class DepartmentWindow extends JFrame {
 
     private final DepartmentManager deptManager;
+    private final EmployeeManager empManager;
     private final DefaultTableModel tableModel;
     private final JTable deptTable;
     private final JTextField searchFieldName;
@@ -29,12 +31,13 @@ public class DepartmentWindow extends JFrame {
     private static final Font INPUT_FONT = new Font("Times New Roman", Font.PLAIN, 15);
     private static final Font BUTTON_FONT = new Font("Times New Roman", Font.BOLD | Font.ITALIC, 15);
 
-    public DepartmentWindow(DepartmentManager deptManager) {
-        if (deptManager == null) {
-            throw new IllegalArgumentException("DepartmentManager cannot be null.");
+    public DepartmentWindow(DepartmentManager deptManager,EmployeeManager empManager) {
+        if (deptManager == null || empManager == null) {
+            throw new IllegalArgumentException("Managers cannot be null.");
 
         }
         this.deptManager = deptManager;
+        this.empManager = empManager;
         //frame
         this.setTitle("Manage Departments");
         this.setSize(700, 560);
@@ -247,21 +250,31 @@ public class DepartmentWindow extends JFrame {
 
         int id = (int) tableModel.getValueAt(selectedRow, 0);
         String name = String.valueOf(tableModel.getValueAt(selectedRow, 1));
-
+        
+        Dep target = deptManager.searchById(id);
+        List<Employee> affected = empManager.filterByDepartment(target);
+        String message = affected.isEmpty()
+                ? "Delete Department \""+name+"\"(ID: "+id+")?" 
+                : "Delete Department \""+name+"\"(ID: "+id+")?\n"
+                + "This will also delete "+affected.size()+" employee(s) in this department.";
+        
         int choice = JOptionPane.showConfirmDialog(
                 this,
-                "Delete department \"" + name + "\" (ID: " + id + ")?",
+                message,
                 "Confirm Delete",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE
         );
 
         if (choice == JOptionPane.YES_OPTION) {
+            for(Employee emp : affected) {
+                empManager.deleteEmployee(emp.getID());
+            }
             deptManager.deleteDepById(id);
             applySearch();
             JOptionPane.showMessageDialog(
                     this,
-                    "Department deleted successfully.",
+                    "Department and its associated employees deleted successfully.",
                     "Deleted",
                     JOptionPane.INFORMATION_MESSAGE
             );

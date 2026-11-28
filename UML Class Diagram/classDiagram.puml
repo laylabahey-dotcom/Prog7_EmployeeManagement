@@ -3,13 +3,19 @@
 left to right direction
 skinparam classAttributeIconSize 0
 
+package "main" {
+    class Main {
+        + {static} main(args: String[]): void
+    }
+}
+
 package "Files" {
     abstract class FileHandler<T> {
         # fileExists(fileName: String): boolean
         + {abstract} save(fileName: String,items: ArrayList<T>): void
         + {abstract} load(fileName: String): ArrayList<T>
     }
-    class EmployeeHandler extends FileHandler<Emoloyee> {
+    class EmployeeHandler extends FileHandler<Employee> {
         + save(fileName: String,employees: ArrayList<Employee>): void
         + load(fileName: String): ArrayList<Employee>
     }
@@ -19,29 +25,202 @@ package "Files" {
     }
 }
 
+package "Employees" {
+    abstract class Employee {
+        - int ID
+        - String fullName
+        - String Department
+        - int age
+        - String Position
+
+        + setID(ID: int): void
+        + setFullName(fullName: String): void
+        + setDepartment(department : String): void
+        + setAge(age : int): void
+        + setPosition(position: String): void
+        + getID() : int
+        + getFullName() : String
+        + getDepartment() : String
+        + getAge() : int
+        + getPosition() : String
+
+        + {abstract} calculateMonthly(): double
+    }
+    class PartTime extends Employee {
+        - int workhours
+        - double payPerHour
+
+        + setWorkHours(workHours: int) : void
+        + setPayPerHour(payPerHour : double) : void
+        + getWorkHours() : int
+        + getPayPerHour() : double
+        + calculateMonthly() : double
+
+    }
+    class FullTime extends Employee {
+        - double baseSalary
+        - double bonus
+
+        + setBaseSalary(baseSalary: double) : void
+        + setBonus(bonus: double) : void
+        + getBonus() : double
+        + getBaseSalary() : double
+        + calculateMonthly() : double
+    }
+}
+package "Departments"{
+    class Dep{
+        - int DepartmentId 
+        - String departmentName
+
+        + setDepartmentId(departmentId: int) : void
+        + setDepartmentName(departmentName: String) : void
+        + getDepartmentId() : int
+        + getDepartmentName() : String
+        + toString() : String
+    } 
+    class DepartmentManager{
+        - String filePath
+        - DepartmentHandler fHandler 
+        - ArrayList<Dep> departments 
+
+        - createDefaultDepartments() : void
+        + addDepartment(id: int, name: String) : void
+        - sortDepartmentsId() : void
+        + deleteDepById(id: int): void
+        + searchByName(name: String) : Dep
+        + searchById(id: int) : Dep 
+        + getAllDepartments() : List<Dep>
+        + getDepartmentNames() : List<String>
+         
+    }
+}
 package "gui" {
     class LoginScreen extends JFrame {
         - JTextField username
         - JPasswordField password
         - JButton login
         - JButton cancel
+        - {static final} Color DARK
+        - {static final} Color LIGHT
+        - {static final} Font LABEL_FONT
+        - {static final} Font BIG
 
         - java_this(): JFrame
         - openMainDashbord(): void
     }
     class Dashboard extends JFrame {
-        ' only has its constructor
+        - DepartmentManager deptManager
+        - EmployeeManager empManager
+    }
+    class DepartmentWindow extends JFrame{
+        - DepartmentManager deptManager
+        - DefaultTableModel tableModel
+        - JTable deptTable
+        - JTextField searchFieldName
+        - JTextField searchFieldId
+        - JTextField idField
+        - JTextField nameField
+        - {static} Color green 
+        - {static} Color base 
+        - {static} Color extra1
+        - {static} Color extra2
+        - {static} Font LABEL_FONT
+        - {static} Font BUTTON_FONT
+        - {static} Font INPUT_FONT
+
+        - createRowPanel() : JPanel
+        - createTextField(space: int) : JTextField
+        - createLabel(text: String) : JLabel
+        - createButton(text: String) : JButton
+        - attachSearchListener(field: JTextField) : void
+        + applySearch() : void
+        - handleAddDepartment() : void
+        - showError(message: String) : void
+        - handleDeleteDepartment() : void
+        - refreshTable(departments: List<Dep>) : void
+    }
+    class ViewEmployees extends JFrame{
+        - EmployeeManager employeeManager 
+        - DepartmentManager departmentManager 
+        - DefaultTableModel tableModel
+        - JLabel status
+        - JTable employeeTable
+        - JButton refresh 
+        - JButton back
+        - JButton delete 
+        - JButton update 
+        - JTextField searchIdField
+        - JTextField searchNameField
+        - JComboBox<String> deptFilterBox
+
+        - createButton(text: String) : JButton
+        - attachSearchListener(field: JTextField) : void
+        - refreshDepartmentFilter() : void
+        + loadEmployeesToTable() : void
+        - applyChecks() : void
+        - modifyTable(list: List<Employee>) : void 
+        - openUpdateForSelected() : void
+        - openDeleteForSelected() : void
+        + getSelectedEmployeeId() : int
     }
 }
 
 
 
 'relations
-'1.Inheritance -> used extends
+'1.Inheritance -|> & Realization .|>
+LoginScreen --|> JFrame
+Dashboard --|> JFrame
+AddEmployeeWindow --|> JFrame
+ViewEmployees --|> JFrame
+UpdateEmployee --|> JFrame
+DeleteEmployee --|> JFrame
+DepartmentWindow --|> JFrame
+
+FullTime --|> Employee
+PartTime --|> Employee
+EmployeeHandler --|> FileHandler
+DepartmentHandler --|> FileHandler
+EmployeeManager ..|> EmployeeOperations
+
 '2.Aggregation "" o-- ""
+AddEmployeeWindow o-- "1" EmployeeManager
+ViewEmployees o-- "1" EmployeeManager
+ViewEmployees o-- "1" DepartmentManager
+UpdateEmployee o-- "1" EmployeeManager
+UpdateEmployee o-- "1" DepartmentManager
+UpdateEmployee o-- "1" Employee
+DeleteEmployee o-- "1" EmployeeManager
+DeleteEmployee o-- "1" DepartmentManager
+DeleteEmployee o-- "1" Employee
 
 '3.Composition "" *-- ""
+EmployeeManager *-- "0..*" Employee
+EmployeeManager *-- "1" EmployeeHandler
+DepartmentManager "1" *-- "0..*" Dep
+DepartmentManager *-- "1" DepartmentHandler
+Dashboard *-- "1" EmployeeManager
+Dashboard *-- "1" DepartmentManager
 
-'4.Association "" --> ""
-
+'4.Dependency "" .> ""
+Main ..> LoginScreen
+LoginScreen ..> Dashboard
+Dashboard ..> LoginScreen
+Dashboard ..> AddEmployeeWindow
+Dashboard ..> ViewEmployees
+Dashboard ..> DepartmentWindow
+ViewEmployees ..> UpdateEmployee
+ViewEmployees ..> DeleteEmployee
+AddEmployeeWindow ..> DepartmentManager
+AddEmployeeWindow ..> FullTime
+AddEmployeeWindow ..> PartTime
+UpdateEmployee ..> FullTime
+UpdateEmployee ..> PartTime
+EmployeeOperations ..> Dep
+EmployeeManager ..> Dep
+EmployeeHandler ..> FullTime
+EmployeeHandler ..> PartTime
+DepartmentHandler ..> Dep
+DepartmentWindow ..> Dep
 @enduml

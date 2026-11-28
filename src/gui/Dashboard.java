@@ -95,7 +95,7 @@ public class Dashboard extends JFrame {
             new ViewEmployees(empManager,deptManager,"DELETE").setVisible(true);
         });
         dept.addActionListener(e -> {
-            new DepartmentWindow(deptManager).setVisible(true);
+            new DepartmentWindow(deptManager,empManager).setVisible(true);
         });
 
         exit.addActionListener(e -> System.exit(0));
