@@ -252,11 +252,7 @@ public class ViewEmployees extends JFrame {
 
     public void loadEmployeesToTable() {
         refreshDepartmentFilter();
-        if (employeeManager == null) {
-            modifyTable(List.of());
-            return;
-        }
-        modifyTable(employeeManager.getAllEmployees());
+        applyChecks();
     }
 
     private void applyChecks() {
